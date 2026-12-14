@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <title>Enfoque · Productividad laboral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131b;
+      --panel: #171b25;
+      --panel-soft: #1d2230;
+      --line: #2a3040;
+      --text: #f2f4f8;
+      --muted: #929bad;
+      --accent: #a4f07a;
+      --accent-dark: #162114;
+      --danger: #ff9a9a;
+      --shadow: 0 24px 80px #05070c55;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 76% -12%, #34412f55, transparent 38%), var(--bg);
+      color: var(--text);
+      font: 15px/1.55 "DM Sans", sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      height: 82px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #ffffff0c;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font: 800 17px Manrope, sans-serif; letter-spacing: -.5px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+      color: #172114; background: var(--accent); font-size: 19px;
+    }
+    .header-label { color: var(--muted); font-size: 13px; }
+    main { padding: 60px 0 72px; }
+    .intro { max-width: 720px; margin-bottom: 35px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { margin: 12px 0 12px; font: 700 clamp(32px, 5vw, 46px)/1.13 Manrope, sans-serif; letter-spacing: -1.7px; }
+    .intro p { max-width: 610px; margin: 0; color: var(--muted); font-size: 16px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .75fr); gap: 22px; align-items: start; }
+    .card { background: linear-gradient(145deg, #1a1e29, #151923); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .input-card { padding: 24px; }
+    .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    h2, h3 { margin: 0; font: 700 16px Manrope, sans-serif; }
+    .hint { color: var(--muted); font-size: 12px; }
+    textarea {
+      width: 100%; min-height: 245px; resize: vertical; padding: 17px;
+      border: 1px solid #343b4b; border-radius: 12px; outline: none;
+      background: #11151e; color: var(--text); line-height: 1.7; transition: border-color .2s, box-shadow .2s;
+    }
+    textarea::placeholder { color: #687184; }
+    textarea:focus { border-color: #9ade76; box-shadow: 0 0 0 3px #a4f07a17; }
+    .input-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
+    .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .button {
+      min-height: 43px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px;
+      font-weight: 700; transition: transform .15s, background .15s;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--accent); color: #172114; }
+    .button-primary:hover { background: #b6fa91; }
+    .button-primary:disabled { opacity: .65; cursor: wait; transform: none; }
+    .button-quiet { border-color: var(--line); background: transparent; color: #d3d8e2; }
+    .button-quiet:hover { background: #ffffff09; }
+    .counter { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .side-column { display: grid; gap: 18px; }
+    .info-card, .history-card { padding: 21px; }
+    .info-card .card-heading, .history-card .card-heading { margin-bottom: 15px; }
+    .step { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid #ffffff0a; }
+    .step-number { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 8px; background: #a4f07a18; color: var(--accent); font-size: 12px; font-weight: 700; }
+    .step strong { display: block; font-size: 13px; }
+    .step span:last-child { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .history-list { display: grid; gap: 8px; max-height: 285px; overflow: auto; }
+    .history-item { width: 100%; padding: 11px 12px; border: 1px solid transparent; border-radius: 10px; text-align: left; background: #ffffff05; color: var(--text); }
+    .history-item:hover { border-color: #3a4355; background: #ffffff09; }
+    .history-item strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item span { color: var(--muted); font-size: 11px; }
+    .empty-history { margin: 0; color: var(--muted); font-size: 12px; }
+    .message { display: none; margin-top: 15px; padding: 11px 13px; border: 1px solid #ff9a9a40; border-radius: 9px; color: var(--danger); background: #ff9a9a0c; font-size: 13px; }
+    .message.visible { display: block; }
+    .results { display: none; margin-top: 22px; }
+    .results.visible { display: block; }
+    .results-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .report-date { color: var(--muted); font-size: 12px; }
+    .result-grid { display: grid; grid-template-columns: 1.05fr 1.4fr; gap: 16px; }
+    .result-card { padding: 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .result-card h3 { margin-bottom: 13px; }
+    .summary-text { margin: 0; color: #c4cad5; }
+    .task-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .task { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; color: #d8dce4; font-size: 13px; }
+    .task input { width: 15px; height: 15px; margin: 3px 0 0; accent-color: var(--accent); }
+    .task.done .task-text { color: var(--muted); text-decoration: line-through; }
+    .priority { padding: 3px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .priority-alta { color: #ffaaa7; background: #ff77771a; }
+    .priority-media { color: #f4cf7a; background: #f4cf7a18; }
+    .priority-baja { color: #aeb8c9; background: #aeb8c918; }
+    .priority-card { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 14px 17px; }
+    .priority-card h3 { margin: 0 8px 0 0; }
+    .priority-total { padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; color: #c7ced9; font-size: 12px; }
+    .status { color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 30px, 600px); }
+      main { padding-top: 42px; }
+      .workspace { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: 1fr 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .priority-card { grid-column: auto; }
+    }
+    @media (max-width: 520px) {
+      .header-label { font-size: 11px; }
+      .intro p { font-size: 14px; }
+      .input-card { padding: 17px; }
+      textarea { min-height: 225px; }
+      .input-footer { align-items: flex-start; flex-direction: column; }
+      .side-column { grid-template-columns: 1fr; }
+      .results-top { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> enfoque</div>
+    <span class="header-label">Reto 5 · Productividad laboral</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">De notas a próximos pasos</div>
+      <h1>Tu trabajo, con más enfoque.</h1>
+      <p>Convierte apuntes de reuniones y pendientes en un resumen claro y una lista de acciones priorizadas.</p>
+    </section>
+
+    <div class="workspace">
+      <section>
+        <form id="notes-form" class="card input-card">
+          <div class="card-heading">
+            <h2>Notas de trabajo</h2>
+            <span class="hint">Máximo 64 KB</span>
+          </div>
+          <label class="hint" for="notes">Pega tus notas, acuerdos o ideas desordenadas</label>
+          <textarea id="notes" maxlength="64000" placeholder="Ej. Revisar la propuesta del cliente antes del jueves.&#10;Enviar el presupuesto actualizado a Laura.&#10;El lanzamiento está bloqueado hasta confirmar el inventario." required></textarea>
+          <div class="input-footer">
+            <div class="actions">
+              <button id="generate" class="button button-primary" type="submit">✦ &nbsp;Generar mi reporte</button>
+              <button id="load-example" class="button button-quiet" type="button">Cargar ejemplo</button>
+            </div>
+            <span id="counter" class="counter">0 / 64.000</span>
+          </div>
+          <div id="message" class="message" role="alert"></div>
+        </form>
+
+        <section id="results" class="results" aria-live="polite">
+          <div class="results-top">
+            <h2>Tu reporte ejecutivo</h2>
+            <span id="report-date" class="report-date"></span>
+          </div>
+          <div class="result-grid">
+            <article class="result-card">
+              <h3>Resumen ejecutivo</h3>
+              <p id="summary" class="summary-text"></p>
+            </article>
+            <article class="result-card">
+              <h3>Checklist de tareas</h3>
+              <ul id="tasks" class="task-list"></ul>
+            </article>
+            <article class="result-card priority-card">
+              <h3>Prioridades</h3>
+              <span id="high-count" class="priority-total"></span>
+              <span id="medium-count" class="priority-total"></span>
+              <span id="low-count" class="priority-total"></span>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side-column">
+        <section class="card info-card">
+          <div class="card-heading"><h2>Así funciona</h2><span aria-hidden="true">✧</span></div>
+          <div class="step"><span class="step-number">1</span><div><strong>Captura</strong><span>Pega notas tal como las tienes.</span></div></div>
+          <div class="step"><span class="step-number">2</span><div><strong>Organiza</strong><span>Identifica acuerdos y acciones.</span></div></div>
+          <div class="step"><span class="step-number">3</span><div><strong>Avanza</strong><span>Consulta tus reportes guardados.</span></div></div>
+        </section>
+        <section class="card history-card">
+          <div class="card-heading"><h2>Reportes recientes</h2><span id="history-status" class="status"></span></div>
+          <div id="history" class="history-list"><p class="empty-history">Cargando reportes…</p></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#notes-form");
+    const notesField = document.querySelector("#notes");
+    const generateButton = document.querySelector("#generate");
+    const message = document.querySelector("#message");
+    const results = document.querySelector("#results");
+    const historyList = document.querySelector("#history");
+    const countLabel = document.querySelector("#counter");
+
+    function showError(text) {
+      message.textContent = text;
+      message.classList.add("visible");
+    }
+
+    function clearError() {
+      message.textContent = "";
+      message.classList.remove("visible");
+    }
+
+    async function requestJson(url, options) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Ocurrió un error inesperado.");
+      return data;
+    }
+
+    function renderReport(report) {
+      document.querySelector("#summary").textContent = report.summary;
+      const date = new Date(report.created_at);
+      document.querySelector("#report-date").textContent =
+        `Guardado el ${date.toLocaleDateString("es-MX", { dateStyle: "medium" })} · ${date.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+      const taskList = document.querySelector("#tasks");
+      taskList.replaceChildren();
+      report.tasks.forEach((task) => {
+        const row = document.createElement("li");
+        row.className = "task";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(task.done);
+        checkbox.setAttribute("aria-label", `Marcar como completada: ${task.text}`);
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+        const badge = document.createElement("span");
+        badge.className = `priority priority-${task.priority.toLowerCase()}`;
+        badge.textContent = task.priority;
+        row.classList.toggle("done", checkbox.checked);
+        checkbox.addEventListener("change", () => row.classList.toggle("done", checkbox.checked));
+        row.append(checkbox, text, badge);
+        taskList.append(row);
+      });
+      document.querySelector("#high-count").textContent = `Alta · ${report.priorities.Alta}`;
+      document.querySelector("#medium-count").textContent = `Media · ${report.priorities.Media}`;
+      document.querySelector("#low-count").textContent = `Baja · ${report.priorities.Baja}`;
+      results.classList.add("visible");
+      results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderHistory(reports) {
+      historyList.replaceChildren();
+      if (!reports.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-history";
+        empty.textContent = "Tus reportes guardados aparecerán aquí.";
+        historyList.append(empty);
+        return;
+      }
+      reports.forEach((report) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "history-item";
+        const title = document.createElement("strong");
+        title.textContent = report.summary;
+        const time = document.createElement("span");
+        time.textContent = new Date(report.created_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+        button.append(title, time);
+        button.addEventListener("click", async () => {
+          clearError();
+          try {
+            renderReport(await requestJson(`/api/reports/${encodeURIComponent(report.id)}`));
+          } catch (error) {
+            showError(error.message);
+          }
+        });
+        historyList.append(button);
+      });
+    }
+
+    async function refreshHistory() {
+      const status = document.querySelector("#history-status");
+      status.textContent = "Actualizando…";
+      try {
+        const data = await requestJson("/api/reports");
+        renderHistory(data.reports);
+        status.textContent = `${data.reports.length} guardados`;
+      } catch (error) {
+        historyList.replaceChildren();
+        const failure = document.createElement("p");
+        failure.className = "empty-history";
+        failure.textContent = error.message;
+        historyList.append(failure);
+        status.textContent = "No disponible";
+      }
+    }
+
+    notesField.addEventListener("input", () => {
+      countLabel.textContent = `${notesField.value.length.toLocaleString("es-MX")} / 64.000`;
+    });
+
+    document.querySelector("#load-example").addEventListener("click", async () => {
+      clearError();
+      try {
+        const data = await requestJson("/api/sample");
+        notesField.value = data.notes;
+        notesField.dispatchEvent(new Event("input"));
+        notesField.focus();
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+      generateButton.disabled = true;
+      generateButton.textContent = "Preparando reporte…";
+      try {
+        const report = await requestJson("/api/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notes: notesField.value })
+        });
+        renderReport(report);
+        await refreshHistory();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        generateButton.disabled = false;
+        generateButton.innerHTML = "✦ &nbsp;Generar mi reporte";
+      }
+    });
+
+    refreshHistory();
+  </script>
+</body>
+</html>
