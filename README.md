@@ -86,6 +86,21 @@ El endpoint de creación devuelve el reporte en JSON con `id`, `created_at`, `su
 ## Seguridad y despliegue
 
 - No hay credenciales en el repositorio. Usa roles IAM o perfiles/variables de entorno protegidos.
+- ## Despliegue en Producción y Arquitectura en AWS
+
+**Enfoque** está desplegado en **Amazon Web Services (AWS)** mediante contenedores gestionados y almacenamiento persistente en la nube:
+
+- **URL Pública (Producción):** [https://en-d28ce007e9c241efa46d3228e8274b28.ecs.us-east-2.on.aws](https://en-d28ce007e9c241efa46d3228e8274b28.ecs.us-east-2.on.aws)
+- **Registro de Contenedores (Amazon ECR):** Imagen Docker construida con Python, Flask y Gunicorn (`enfoque-hackathon:latest`) alojada en `us-east-2`.
+- **Orquestación y Cómputo (Amazon ECS):** Servicio exprés `enfoque-hackathon-fea2` ejecutándose en el clúster `default` (`us-east-2`) exponiendo el puerto `8080` con enrutamiento HTTPS gestionado.
+- **Almacenamiento Persistente (Amazon S3):** Bucket `enfoque-hackathon-wiburga-2026` donde cada reporte ejecutivo se serializa y persiste como archivo `.json` bajo el prefijo `reportes/`.
+- **Seguridad y Permisos (AWS IAM):** Usuario de aplicación dedicado (`enfoque-app-user`) con políticas de acceso restringidas exclusivamente a las operaciones de lectura y escritura sobre el bucket del proyecto.
+
+### Flujo de Datos en la Nube
+
+1. El usuario ingresa notas de trabajo o minutas sin estructurar desde la interfaz web pública alojada en **Amazon ECS**.
+2. El backend en **Flask + Gunicorn** procesa el texto, genera el resumen ejecutivo y clasifica las tareas por prioridad.
+3. A través de `boto3`, la aplicación guarda el reporte estructurado en **Amazon S3** (`s3://enfoque-hackathon-wiburga-2026/reportes/`) y recupera el historial reciente en cada carga de sesión.
 - `.env` está excluido por Git; conserva `.env.example` sin secretos.
 - Las notas de trabajo pueden contener información sensible. Elige almacenamiento y retención conforme a las políticas de tu organización.
 - `FLASK_DEBUG` debe permanecer en `false` fuera del desarrollo local. Para producción, usa un servidor WSGI (por ejemplo, Gunicorn) detrás de un proxy HTTPS y configura autenticación si la aplicación será compartida.
