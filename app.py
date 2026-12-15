@@ -251,8 +251,33 @@ def _bedrock_analysis(notes):
         inferenceConfig={"maxTokens": 1200, "temperature": 0.2},
     )
     content = response["output"]["message"]["content"]
-    response_text = "".join(part.get("text", "") for part in content)
-    data = json.loads(response_text)
+    response_text = "".join(
+        part["text"]
+        for part in content
+        if isinstance(part, dict) and isinstance(part.get("text"), str)
+    ).strip()
+    if not response_text:
+        raise ValueError(
+            "Bedrock devolvió una respuesta vacía; no hay texto JSON para procesar."
+        )
+
+    fenced_json = re.search(
+        r"```(?:\s*json)?\s*(.*?)\s*```",
+        response_text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if fenced_json:
+        response_text = fenced_json.group(1).strip()
+    else:
+        response_text = re.sub(
+            r"```(?:json)?", "", response_text, flags=re.IGNORECASE
+        ).strip()
+
+    json_start = response_text.find("{")
+    json_end = response_text.rfind("}")
+    if json_start == -1 or json_end < json_start:
+        raise ValueError("La respuesta de Bedrock no contiene un objeto JSON.")
+    data = json.loads(response_text[json_start : json_end + 1])
     if not isinstance(data, dict):
         raise ValueError("La respuesta de Bedrock no es un objeto JSON.")
 
