@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131b">
+  <meta name="theme-color" content="#0c100f">
   <title>Enfoque · Productividad laboral</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,192 +11,614 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10131b;
-      --panel: #171b25;
-      --panel-soft: #1d2230;
-      --line: #2a3040;
-      --text: #f2f4f8;
-      --muted: #929bad;
-      --accent: #a4f07a;
-      --accent-dark: #162114;
-      --danger: #ff9a9a;
-      --shadow: 0 24px 80px #05070c55;
+      --bg: #0c100f;
+      --surface: #131917;
+      --surface-raised: #181f1c;
+      --surface-soft: #1d2622;
+      --line: #29332e;
+      --line-bright: #37463e;
+      --text: #f0f5f1;
+      --muted: #9aa9a0;
+      --faint: #718078;
+      --green: #b7f27c;
+      --green-strong: #91db58;
+      --amber: #f4c66d;
+      --coral: #ff9185;
+      --blue: #83c8ed;
+      --shadow: 0 24px 70px #00000038;
+      --radius: 18px;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
+      min-width: 320px;
       min-height: 100vh;
-      background: radial-gradient(ellipse at 76% -12%, #34412f55, transparent 38%), var(--bg);
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 9% 0%, #87ce5812, transparent 34rem),
+        radial-gradient(ellipse at 88% 8%, #d7a94b0d, transparent 30rem),
+        var(--bg);
       color: var(--text);
       font: 15px/1.55 "DM Sans", sans-serif;
     }
-    button, textarea { font: inherit; }
+    button, textarea, select { font: inherit; }
     button { cursor: pointer; }
-    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
-    header {
-      height: 82px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid #ffffff0c;
+    button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; font: 800 17px Manrope, sans-serif; letter-spacing: -.5px; }
+    .shell { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ffffff0d;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
-      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
-      color: #172114; background: var(--accent); font-size: 19px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #c9ffa53d;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #c8ff9730, #9be35c12);
+      color: var(--green);
+      font-size: 20px;
+      box-shadow: inset 0 1px #ffffff12, 0 5px 22px #a5ed5810;
     }
-    .header-label { color: var(--muted); font-size: 13px; }
-    main { padding: 60px 0 72px; }
-    .intro { max-width: 720px; margin-bottom: 35px; }
-    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
-    h1 { margin: 12px 0 12px; font: 700 clamp(32px, 5vw, 46px)/1.13 Manrope, sans-serif; letter-spacing: -1.7px; }
-    .intro p { max-width: 610px; margin: 0; color: var(--muted); font-size: 16px; }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .75fr); gap: 22px; align-items: start; }
-    .card { background: linear-gradient(145deg, #1a1e29, #151923); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .brand-name { font: 800 17px Manrope, sans-serif; letter-spacing: -.5px; }
+    .topbar-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px #b7f27c88; }
+
+    main { padding: 54px 0 74px; }
+    .intro { max-width: 760px; margin: 0 0 30px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.65px;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 20px; height: 1px; background: var(--green); content: ""; }
+    h1 { margin: 12px 0 11px; font: 700 clamp(34px, 5vw, 52px)/1.1 Manrope, sans-serif; letter-spacing: -2px; }
+    .intro p { max-width: 630px; margin: 0; color: var(--muted); font-size: 16px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(290px, .8fr); gap: 22px; align-items: start; }
+    .main-column, .side-column { min-width: 0; display: grid; gap: 20px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(150deg, #18201c, #131916 72%);
+      box-shadow: var(--shadow);
+    }
     .input-card { padding: 24px; }
-    .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    h2, h3 { margin: 0; font: 700 16px Manrope, sans-serif; }
-    .hint { color: var(--muted); font-size: 12px; }
-    textarea {
-      width: 100%; min-height: 245px; resize: vertical; padding: 17px;
-      border: 1px solid #343b4b; border-radius: 12px; outline: none;
-      background: #11151e; color: var(--text); line-height: 1.7; transition: border-color .2s, box-shadow .2s;
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 17px; }
+    .notes-heading-copy { min-width: 0; }
+    h2, h3 { margin: 0; font-family: Manrope, sans-serif; }
+    h2 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+    h3 { font-size: 13px; font-weight: 700; letter-spacing: .1px; }
+    .section-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .copilot-widget {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 225px;
+      padding: 5px 10px 5px 3px;
+      border: 1px solid #b7f27c1a;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #b7f27c08, #ffffff02);
     }
-    textarea::placeholder { color: #687184; }
-    textarea:focus { border-color: #9ade76; box-shadow: 0 0 0 3px #a4f07a17; }
-    .input-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
-    .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .copilot-avatar { width: 61px; height: 57px; flex: 0 0 auto; overflow: visible; }
+    .copilot-svg { width: 100%; height: 100%; overflow: visible; animation: copilot-float 4s ease-in-out infinite; }
+    .copilot-copy { min-width: 0; }
+    .copilot-name { display: block; color: #dcebd8; font: 700 10px Manrope, sans-serif; letter-spacing: .1px; }
+    .copilot-message { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.35; }
+    .copilot-orbit { fill: none; stroke: #b7f27c35; stroke-dasharray: 2 4; transform-origin: 60px 58px; animation: orbit-turn 18s linear infinite; }
+    .copilot-shell { fill: url(#copilot-shell-gradient); stroke: #a6d77e66; stroke-width: 1.2; }
+    .copilot-visor { fill: url(#copilot-visor-gradient); stroke: #b7f27c35; stroke-width: 1; }
+    .copilot-eye { fill: #c9ffa0; filter: drop-shadow(0 0 3px #a5ed58); transform-box: fill-box; transform-origin: center; }
+    .face-idle, .face-thinking, .face-success, .copilot-sparkles, .copilot-pulse, .copilot-scan { opacity: 0; transition: opacity .25s ease; }
+    .face-idle { opacity: 1; }
+    .copilot-smile { fill: none; stroke: #b7f27c; stroke-linecap: round; stroke-width: 1.8; }
+    .copilot-success-eye, .copilot-success-smile { fill: none; stroke: #d4ffab; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    .copilot-pulse { fill: none; stroke: #a9ed6c; stroke-width: 1.4; transform-origin: 60px 58px; }
+    .copilot-scan { fill: #c6ff8c; filter: drop-shadow(0 0 3px #a5ed58); }
+    .copilot-sparkles { fill: #f4c66d; }
+    .copilot-widget[data-state="idle"] .copilot-eye { animation: copilot-blink 5.8s ease-in-out infinite; }
+    .copilot-widget[data-state="thinking"] .face-idle,
+    .copilot-widget[data-state="success"] .face-idle { opacity: 0; }
+    .copilot-widget[data-state="thinking"] .face-thinking,
+    .copilot-widget[data-state="success"] .face-success,
+    .copilot-widget[data-state="thinking"] .copilot-scan,
+    .copilot-widget[data-state="thinking"] .copilot-pulse,
+    .copilot-widget[data-state="success"] .copilot-sparkles { opacity: 1; }
+    .copilot-widget[data-state="thinking"] .copilot-pulse { animation: copilot-pulse 1.7s ease-out infinite; }
+    .copilot-widget[data-state="thinking"] .copilot-scan { animation: copilot-scan 1.5s ease-in-out infinite; }
+    .copilot-widget[data-state="success"] .copilot-sparkles { animation: sparkle-pop .7s ease-out both; }
+    .copilot-widget[data-state="success"] .copilot-svg { animation: copilot-celebrate .55s ease-in-out 2; }
+    @keyframes copilot-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes orbit-turn { to { transform: rotate(360deg); } }
+    @keyframes copilot-blink {
+      0%, 45%, 48%, 78%, 81%, 100% { transform: scaleY(1); }
+      46.5%, 79.5% { transform: scaleY(.12); }
+    }
+    @keyframes copilot-pulse { 0% { transform: scale(.88); opacity: .8; } 100% { transform: scale(1.42); opacity: 0; } }
+    @keyframes copilot-scan { 0%, 100% { transform: translateY(-6px); opacity: .45; } 50% { transform: translateY(9px); opacity: 1; } }
+    @keyframes copilot-celebrate { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(3deg); } }
+    @keyframes sparkle-pop { 0% { transform: scale(.65); opacity: 0; } 55% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .limit-pill, .subtle-label {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .field-label { display: block; margin: 0 0 8px; color: #c2cec6; font-size: 12px; font-weight: 600; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      padding: 16px 17px;
+      border: 1px solid #334039;
+      border-radius: 13px;
+      outline: none;
+      background: #0e1411;
+      color: var(--text);
+      line-height: 1.75;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    textarea::placeholder { color: #718078; }
+    textarea:focus { border-color: #9cda6c; background: #101713; box-shadow: 0 0 0 3px #a7e86c16; }
+    .input-footer { display: grid; gap: 13px; margin-top: 16px; }
+    .input-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .button {
-      min-height: 43px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px;
-      font-weight: 700; transition: transform .15s, background .15s;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, color .18s ease;
     }
     .button:hover { transform: translateY(-1px); }
-    .button-primary { background: var(--accent); color: #172114; }
-    .button-primary:hover { background: #b6fa91; }
+    .button:active { transform: translateY(0); }
+    .button-primary { background: var(--green); color: #15200f; box-shadow: 0 5px 18px #b7f27c17; }
+    .button-primary:hover { background: #c9ffa0; }
     .button-primary:disabled { opacity: .65; cursor: wait; transform: none; }
-    .button-quiet { border-color: var(--line); background: transparent; color: #d3d8e2; }
-    .button-quiet:hover { background: #ffffff09; }
-    .counter { color: var(--muted); font-size: 12px; white-space: nowrap; }
-    .side-column { display: grid; gap: 18px; }
-    .info-card, .history-card { padding: 21px; }
-    .info-card .card-heading, .history-card .card-heading { margin-bottom: 15px; }
-    .step { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid #ffffff0a; }
-    .step-number { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 8px; background: #a4f07a18; color: var(--accent); font-size: 12px; font-weight: 700; }
-    .step strong { display: block; font-size: 13px; }
-    .step span:last-child { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-    .history-list { display: grid; gap: 8px; max-height: 285px; overflow: auto; }
-    .history-item { width: 100%; padding: 11px 12px; border: 1px solid transparent; border-radius: 10px; text-align: left; background: #ffffff05; color: var(--text); }
-    .history-item:hover { border-color: #3a4355; background: #ffffff09; }
-    .history-item strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-    .history-item span { color: var(--muted); font-size: 11px; }
-    .empty-history { margin: 0; color: var(--muted); font-size: 12px; }
-    .message { display: none; margin-top: 15px; padding: 11px 13px; border: 1px solid #ff9a9a40; border-radius: 9px; color: var(--danger); background: #ff9a9a0c; font-size: 13px; }
-    .message.visible { display: block; }
-    .results { display: none; margin-top: 22px; }
-    .results.visible { display: block; }
-    .results-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .report-date { color: var(--muted); font-size: 12px; }
-    .result-grid { display: grid; grid-template-columns: 1.05fr 1.4fr; gap: 16px; }
-    .result-card { padding: 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-    .result-card h3 { margin-bottom: 13px; }
-    .summary-text { margin: 0; color: #c4cad5; }
-    .task-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .task { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; color: #d8dce4; font-size: 13px; }
-    .task input { width: 15px; height: 15px; margin: 3px 0 0; accent-color: var(--accent); }
-    .task.done .task-text { color: var(--muted); text-decoration: line-through; }
-    .priority { padding: 3px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
-    .priority-alta { color: #ffaaa7; background: #ff77771a; }
-    .priority-media { color: #f4cf7a; background: #f4cf7a18; }
-    .priority-baja { color: #aeb8c9; background: #aeb8c918; }
-    .priority-card { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 14px 17px; }
-    .priority-card h3 { margin: 0 8px 0 0; }
-    .priority-total { padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; color: #c7ced9; font-size: 12px; }
-    .status { color: var(--muted); font-size: 12px; }
-    @media (max-width: 760px) {
-      .shell { width: min(100% - 30px, 600px); }
-      main { padding-top: 42px; }
-      .workspace { grid-template-columns: 1fr; }
-      .side-column { grid-template-columns: 1fr 1fr; }
-      .result-grid { grid-template-columns: 1fr; }
-      .priority-card { grid-column: auto; }
+    .button-quiet { border-color: var(--line-bright); background: #ffffff04; color: #d3ded6; }
+    .button-quiet:hover { border-color: #5a705f; background: #ffffff0a; }
+    .button-icon { width: 15px; height: 15px; flex: 0 0 auto; }
+    .template-picker {
+      min-height: 40px;
+      max-width: 210px;
+      padding: 0 30px 0 11px;
+      border: 1px solid var(--line-bright);
+      border-radius: 10px;
+      background: #111713;
+      color: #d5dfd8;
+      font-size: 12px;
     }
-    @media (max-width: 520px) {
-      .header-label { font-size: 11px; }
+    .counter { margin-left: auto; color: var(--faint); font-size: 11px; white-space: nowrap; }
+    .message {
+      display: none;
+      margin-top: 13px;
+      padding: 11px 13px;
+      border: 1px solid #ff918540;
+      border-radius: 10px;
+      background: #ff91850d;
+      color: #ffaaa1;
+      font-size: 12px;
+    }
+    .message.visible { display: block; }
+
+    .empty-report {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-items: center;
+      gap: 17px;
+      padding: 20px 23px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 7% 50%, #b7f27c0b, transparent 105px),
+        linear-gradient(145deg, #18201c, #131916 72%);
+    }
+    .empty-report[hidden] { display: none; }
+    .empty-art { width: 76px; height: 76px; }
+    .empty-art svg { width: 100%; height: 100%; overflow: visible; }
+    .empty-orbit { fill: none; stroke: #b7f27c50; stroke-dasharray: 2 4; transform-origin: 40px 40px; animation: orbit-turn 20s linear infinite; }
+    .empty-document { fill: #18251d; stroke: #a6d77e6b; stroke-width: 1.2; }
+    .empty-line { stroke: #7f9a84; stroke-linecap: round; stroke-width: 2; }
+    .empty-star { fill: var(--amber); transform-box: fill-box; transform-origin: center; animation: sparkle-pop 2s ease-in-out infinite alternate; }
+    .empty-copy h2 { font-size: 14px; }
+    .empty-copy p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .results { display: none; padding: 23px; animation: rise-in .35s ease both; }
+    .results.visible { display: block; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .results-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 19px; border-bottom: 1px solid #ffffff0d; }
+    .report-overline { margin-bottom: 6px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+    .report-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .report-title { font: 700 clamp(20px, 3vw, 25px)/1.25 Manrope, sans-serif; letter-spacing: -.7px; }
+    .engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid #9cde6844;
+      border-radius: 99px;
+      background: #a4e86c12;
+      color: #c4f39b;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .engine-badge::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .engine-badge.fallback { border-color: #e8bb6644; background: #e8bb660e; color: var(--amber); }
+    .report-date { margin-top: 6px; color: var(--faint); font-size: 11px; }
+    .report-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .button-compact { min-height: 34px; padding: 0 10px; font-size: 11px; }
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding-top: 17px; }
+    .result-card { min-width: 0; padding: 16px; border: 1px solid #ffffff0d; border-radius: 13px; background: #ffffff03; }
+    .result-card h3 { margin-bottom: 10px; }
+    .summary-text { margin: 0; color: #c4d0c8; font-size: 13px; line-height: 1.7; }
+    .agreement-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .agreement-list li { position: relative; padding-left: 16px; color: #c4d0c8; font-size: 12px; }
+    .agreement-list li::before { position: absolute; top: .65em; left: 1px; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); content: ""; }
+    .agreement-empty { color: var(--faint) !important; }
+    .agreement-empty::before { display: none; }
+    .checklist-card { grid-column: 1 / -1; padding: 17px; }
+    .checklist-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .progress-copy { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 7px; overflow: hidden; margin-bottom: 15px; border: 1px solid #ffffff0a; border-radius: 99px; background: #0c110f; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #83d44e, #c7f489); box-shadow: 0 0 12px #a8ed6e48; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+    .task-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .task {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: start;
+      padding: 11px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #dce5de;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .task:hover { border-color: #ffffff0c; background: #ffffff04; }
+    .task-check { width: 15px; height: 15px; margin: 3px 0 0; accent-color: var(--green-strong); cursor: pointer; }
+    .task-check:disabled { cursor: wait; opacity: .65; }
+    .task-content { min-width: 0; }
+    .task-text { display: block; font-size: 12px; transition: color .22s ease, opacity .22s ease; }
+    .task.done .task-text { color: #819087; opacity: .8; text-decoration: line-through; text-decoration-color: #93aa99; }
+    .task-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; color: var(--faint); font-size: 10px; }
+    .owner-chip { display: inline-flex; align-items: center; gap: 5px; }
+    .owner-icon { width: 12px; height: 12px; color: #a8b8ad; }
+    .priority {
+      align-self: start;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .priority-alta { border-color: #ff918540; background: #ff918512; color: #ff9a8f; }
+    .priority-media { border-color: #f4c66d40; background: #f4c66d12; color: #f4c66d; }
+    .priority-baja { border-color: #73cfad40; background: #73cfad12; color: #83d9b8; }
+    .task-empty { padding: 12px 10px; color: var(--faint); font-size: 12px; }
+    .priority-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .priority-card h3 { margin: 0 4px 0 0; }
+    .priority-total { padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; color: #c3cec6; font-size: 10px; }
+    .priority-total.high { border-color: #ff91852b; color: #ffaaa1; }
+    .priority-total.medium { border-color: #f4c66d2b; color: var(--amber); }
+    .priority-total.low { border-color: #73cfad2b; color: #83d9b8; }
+
+    .side-column { gap: 16px; }
+    .side-card { padding: 20px; }
+    .side-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sparkle { color: var(--amber); font-size: 17px; }
+    .steps { display: grid; }
+    .step { display: grid; grid-template-columns: 27px 1fr; gap: 11px; padding: 12px 0; border-top: 1px solid #ffffff0b; }
+    .step-number { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #b7f27c25; border-radius: 9px; background: #b7f27c0b; color: var(--green); font-size: 11px; font-weight: 700; }
+    .step strong { display: block; font-size: 12px; }
+    .step-copy { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .history-list { display: grid; gap: 7px; max-height: 310px; overflow: auto; padding: 1px; }
+    .history-item {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: #ffffff04;
+      color: var(--text);
+      text-align: left;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .history-item:hover { transform: translateX(2px); border-color: var(--line-bright); background: #ffffff08; }
+    .history-item.is-active { border-color: #a5e86d61; background: linear-gradient(100deg, #9cda6d14, #ffffff04); box-shadow: inset 2px 0 var(--green); }
+    .history-item strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .empty-history { margin: 0; padding: 8px 2px; color: var(--muted); font-size: 11px; }
+    .empty-history-state { display: grid; justify-items: center; gap: 7px; padding: 16px 8px 13px; text-align: center; }
+    .empty-history-state svg { width: 38px; height: 38px; overflow: visible; }
+    .history-orbit { fill: none; stroke: #b7f27c54; stroke-dasharray: 2 4; transform-origin: center; animation: orbit-turn 16s linear infinite; }
+    .history-spark { fill: var(--amber); transform-box: fill-box; transform-origin: center; animation: sparkle-pop 1.8s ease-in-out infinite alternate; }
+    .empty-history-state p { margin: 0; color: var(--muted); font-size: 10px; }
+    .history-status { color: var(--faint); font-size: 10px; }
+    .toast {
+      position: fixed;
+      z-index: 5;
+      right: 24px;
+      bottom: 24px;
+      max-width: min(380px, calc(100vw - 32px));
+      padding: 12px 16px;
+      transform: translateY(12px);
+      border: 1px solid #9cde6844;
+      border-radius: 12px;
+      background: #18221b;
+      color: #d9f3c7;
+      box-shadow: 0 12px 40px #0008;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.visible { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: #ff918550; background: #271a18; color: #ffb1a8; }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); gap: 15px; }
+      .input-card, .results { padding: 19px; }
+      .report-grid { gap: 10px; }
+      .result-card { padding: 14px; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 640px); }
+      main { padding-top: 38px; }
+      .workspace { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: 1fr 1fr; align-items: start; }
+      .history-card { min-width: 0; }
+      .copilot-widget { min-width: 210px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { min-height: 66px; }
+      .topbar-meta { font-size: 10px; }
+      .shell { width: min(100% - 26px, 480px); }
+      main { padding: 34px 0 48px; }
+      h1 { letter-spacing: -1.3px; }
       .intro p { font-size: 14px; }
-      .input-card { padding: 17px; }
-      textarea { min-height: 225px; }
-      .input-footer { align-items: flex-start; flex-direction: column; }
+      .input-card, .results { padding: 16px; }
+      .section-heading { flex-direction: column; gap: 11px; }
+      .copilot-widget { width: 100%; min-width: 0; }
+      .copilot-avatar { width: 57px; height: 53px; }
+      .copilot-message { font-size: 10px; }
+      .field-row { margin-bottom: 0; }
+      textarea { min-height: 205px; padding: 13px; }
+      .input-actions { gap: 8px; }
+      .input-actions .button-primary { flex: 1 1 100%; }
+      .template-picker { max-width: none; flex: 1 1 145px; }
+      .counter { margin-left: 0; }
+      .results-top { flex-direction: column; }
+      .report-actions { justify-content: flex-start; }
+      .report-grid { grid-template-columns: 1fr; }
+      .checklist-card, .priority-card { grid-column: auto; }
       .side-column { grid-template-columns: 1fr; }
-      .results-top { align-items: flex-start; flex-direction: column; }
+      .empty-report { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; padding: 16px; }
+      .empty-art { width: 58px; height: 58px; }
+      .toast { right: 13px; bottom: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <header class="shell">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> enfoque</div>
-    <span class="header-label">Reto 5 · Productividad laboral</span>
+  <header class="topbar shell">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span class="brand-name">enfoque</span>
+    </div>
+    <div class="topbar-meta"><span class="live-dot" aria-hidden="true"></span> Reto 5 <span aria-hidden="true">·</span> Productividad laboral</div>
   </header>
+
   <main class="shell">
     <section class="intro">
       <div class="eyebrow">De notas a próximos pasos</div>
       <h1>Tu trabajo, con más enfoque.</h1>
-      <p>Convierte apuntes de reuniones y pendientes en un resumen claro y una lista de acciones priorizadas.</p>
+      <p>Convierte ideas sueltas en decisiones claras y acciones que sí avanzan.</p>
     </section>
 
     <div class="workspace">
-      <section>
+      <div class="main-column">
         <form id="notes-form" class="card input-card">
-          <div class="card-heading">
-            <h2>Notas de trabajo</h2>
-            <span class="hint">Máximo 64 KB</span>
+          <div class="section-heading">
+            <div class="notes-heading-copy">
+              <h2>Notas de trabajo</h2>
+              <p class="section-subtitle">Pega apuntes de una reunión, pendientes o ideas.</p>
+            </div>
+            <div id="copilot-widget" class="copilot-widget" data-state="idle">
+              <svg class="copilot-avatar copilot-svg" viewBox="0 0 120 104" role="img" aria-label="Enfoque Copilot, asistente virtual">
+                <defs>
+                  <linearGradient id="copilot-shell-gradient" x1="25" y1="27" x2="95" y2="91" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#293b2c"/>
+                    <stop offset="1" stop-color="#15211b"/>
+                  </linearGradient>
+                  <linearGradient id="copilot-visor-gradient" x1="37" y1="44" x2="84" y2="70" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0b1410"/>
+                    <stop offset="1" stop-color="#17251a"/>
+                  </linearGradient>
+                  <clipPath id="copilot-visor-window"><rect x="37" y="43" width="46" height="27" rx="11"/></clipPath>
+                </defs>
+                <ellipse class="copilot-orbit" cx="60" cy="58" rx="44" ry="31"/>
+                <circle class="copilot-pulse" cx="60" cy="58" r="29"/>
+                <circle class="copilot-pulse" cx="60" cy="58" r="29" style="animation-delay:.75s"/>
+                <path d="M60 22V15" stroke="#a9d77d" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="60" cy="13" r="3.5" fill="#b7f27c"/>
+                <rect x="20" y="48" width="10" height="20" rx="5" fill="#243629" stroke="#779b6b" stroke-opacity=".55"/>
+                <rect x="90" y="48" width="10" height="20" rx="5" fill="#243629" stroke="#779b6b" stroke-opacity=".55"/>
+                <rect class="copilot-shell" x="27" y="25" width="66" height="68" rx="23"/>
+                <rect class="copilot-visor" x="37" y="43" width="46" height="27" rx="11"/>
+                <g class="face-idle">
+                  <circle class="copilot-eye" cx="51" cy="54" r="2.6"/>
+                  <circle class="copilot-eye" cx="69" cy="54" r="2.6"/>
+                  <path class="copilot-smile" d="M52 62q8 6 16 0"/>
+                </g>
+                <g class="face-thinking">
+                  <circle cx="49" cy="56" r="2" fill="#c9ffa0"/>
+                  <circle cx="60" cy="56" r="2" fill="#c9ffa0" opacity=".72"/>
+                  <circle cx="71" cy="56" r="2" fill="#c9ffa0" opacity=".45"/>
+                </g>
+                <rect class="copilot-scan" x="41" y="47" width="38" height="1.5" rx=".75" clip-path="url(#copilot-visor-window)"/>
+                <g class="face-success">
+                  <path class="copilot-success-eye" d="M47 55q4-6 8 0m10 0q4-6 8 0"/>
+                  <path class="copilot-success-smile" d="M51 61q9 9 18 0"/>
+                </g>
+                <path d="M47 82h26" stroke="#6e9467" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+                <circle cx="60" cy="82" r="2.2" fill="#b7f27c"/>
+                <g class="copilot-sparkles">
+                  <path d="m23 29 1.8 4.2L29 35l-4.2 1.8L23 41l-1.8-4.2L17 35l4.2-1.8L23 29Z"/>
+                  <path d="m97 33 1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3 1.3-3.2Z"/>
+                  <circle cx="101" cy="72" r="1.8"/>
+                </g>
+              </svg>
+              <div class="copilot-copy">
+                <span class="copilot-name">Enfoque Copilot</span>
+                <span id="copilot-message" class="copilot-message" role="status" aria-live="polite">Listo para organizar tus notas</span>
+              </div>
+            </div>
           </div>
-          <label class="hint" for="notes">Pega tus notas, acuerdos o ideas desordenadas</label>
+          <div class="field-row">
+            <label class="field-label" for="notes">¿Qué tienes en mente?</label>
+            <span class="limit-pill">Hasta 64 KB</span>
+          </div>
           <textarea id="notes" maxlength="64000" placeholder="Ej. Revisar la propuesta del cliente antes del jueves.&#10;Enviar el presupuesto actualizado a Laura.&#10;El lanzamiento está bloqueado hasta confirmar el inventario." required></textarea>
           <div class="input-footer">
-            <div class="actions">
-              <button id="generate" class="button button-primary" type="submit">✦ &nbsp;Generar mi reporte</button>
+            <div class="input-actions">
+              <button id="generate" class="button button-primary" type="submit">
+                <svg class="button-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 1.7 1.7 6.1 6.1 2.2-6.1 2.1-1.7 6.2-2.1-6.2-6.2-2.1 6.2-2.2L10 1.7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span id="generate-label">Generar mi reporte</span>
+              </button>
+              <select id="template-select" class="template-picker" aria-label="Plantilla de ejemplo">
+                <option value="sprint">Reunión de Sprint</option>
+                <option value="incident">Incidencia Técnica</option>
+                <option value="hackathon">Plan de Hackathon</option>
+              </select>
               <button id="load-example" class="button button-quiet" type="button">Cargar ejemplo</button>
+              <span id="counter" class="counter">0 / 64.000</span>
             </div>
-            <span id="counter" class="counter">0 / 64.000</span>
           </div>
           <div id="message" class="message" role="alert"></div>
         </form>
 
-        <section id="results" class="results" aria-live="polite">
-          <div class="results-top">
-            <h2>Tu reporte ejecutivo</h2>
-            <span id="report-date" class="report-date"></span>
+        <section id="report-empty" class="card empty-report" aria-label="Estado vacío del reporte">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle class="empty-orbit" cx="40" cy="40" r="32"/>
+              <rect class="empty-document" x="23" y="15" width="35" height="49" rx="8"/>
+              <path class="empty-line" d="M31 31h18M31 39h13M31 47h9"/>
+              <circle class="empty-star" cx="57" cy="24" r="4"/>
+              <path d="m12 54 1.5 3.5L17 59l-3.5 1.5L12 64l-1.5-3.5L7 59l3.5-1.5L12 54Z" fill="#b7f27c"/>
+            </svg>
           </div>
-          <div class="result-grid">
+          <div class="empty-copy">
+            <h2>Tu próximo reporte empieza aquí</h2>
+            <p>Agrega tus notas y deja que Copilot encuentre el hilo conductor.</p>
+          </div>
+        </section>
+
+        <section id="results" class="card results" aria-live="polite">
+          <div class="results-top">
+            <div class="report-heading">
+              <div class="report-overline">Tu reporte ejecutivo</div>
+              <div class="report-title-row">
+                <h2 id="report-title" class="report-title"></h2>
+                <span id="engine-badge" class="engine-badge"></span>
+              </div>
+              <div id="report-date" class="report-date"></div>
+            </div>
+            <div class="report-actions">
+              <button id="copy-report" class="button button-quiet button-compact" type="button" aria-label="Copiar reporte">
+                <svg class="button-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.4"/></svg>
+                Copiar reporte
+              </button>
+              <button id="download-report" class="button button-quiet button-compact" type="button" aria-label="Descargar reporte en Markdown">
+                <svg class="button-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Descargar .md
+              </button>
+            </div>
+          </div>
+
+          <div class="report-grid">
             <article class="result-card">
               <h3>Resumen ejecutivo</h3>
               <p id="summary" class="summary-text"></p>
             </article>
             <article class="result-card">
-              <h3>Checklist de tareas</h3>
+              <h3>Acuerdos clave</h3>
+              <ul id="agreements" class="agreement-list"></ul>
+            </article>
+            <article class="result-card checklist-card">
+              <div class="checklist-heading">
+                <h3>Checklist de tareas</h3>
+                <span id="progress-copy" class="progress-copy"></span>
+              </div>
+              <div id="progress-track" class="progress-track" role="progressbar" aria-label="Progreso de tareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="progress-fill" class="progress-fill"></div>
+              </div>
               <ul id="tasks" class="task-list"></ul>
             </article>
             <article class="result-card priority-card">
               <h3>Prioridades</h3>
-              <span id="high-count" class="priority-total"></span>
-              <span id="medium-count" class="priority-total"></span>
-              <span id="low-count" class="priority-total"></span>
+              <span id="high-count" class="priority-total high"></span>
+              <span id="medium-count" class="priority-total medium"></span>
+              <span id="low-count" class="priority-total low"></span>
             </article>
           </div>
         </section>
-      </section>
+      </div>
 
       <aside class="side-column">
-        <section class="card info-card">
-          <div class="card-heading"><h2>Así funciona</h2><span aria-hidden="true">✧</span></div>
-          <div class="step"><span class="step-number">1</span><div><strong>Captura</strong><span>Pega notas tal como las tienes.</span></div></div>
-          <div class="step"><span class="step-number">2</span><div><strong>Organiza</strong><span>Identifica acuerdos y acciones.</span></div></div>
-          <div class="step"><span class="step-number">3</span><div><strong>Avanza</strong><span>Consulta tus reportes guardados.</span></div></div>
+        <section class="card side-card info-card">
+          <div class="side-heading"><h2>De la idea al avance</h2><span class="sparkle" aria-hidden="true">✧</span></div>
+          <div class="steps">
+            <div class="step"><span class="step-number">1</span><div><strong>Captura</strong><span class="step-copy">Escribe como lo tienes, sin editar.</span></div></div>
+            <div class="step"><span class="step-number">2</span><div><strong>Enfoca</strong><span class="step-copy">Separa acuerdos y siguientes pasos.</span></div></div>
+            <div class="step"><span class="step-number">3</span><div><strong>Avanza</strong><span class="step-copy">Marca tareas y sigue tu progreso.</span></div></div>
+          </div>
         </section>
-        <section class="card history-card">
-          <div class="card-heading"><h2>Reportes recientes</h2><span id="history-status" class="status"></span></div>
+        <section class="card side-card history-card">
+          <div class="side-heading">
+            <div><h2>Reportes recientes</h2><p class="section-subtitle">Tu trabajo, siempre a mano.</p></div>
+            <span id="history-status" class="history-status"></span>
+          </div>
           <div id="history" class="history-list"><p class="empty-history">Cargando reportes…</p></div>
         </section>
       </aside>
     </div>
   </main>
+  <template id="empty-history-template">
+    <div class="empty-history-state">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle class="history-orbit" cx="24" cy="24" r="19"/>
+        <rect x="15" y="13" width="18" height="23" rx="5" fill="#18251d" stroke="#a6d77e6b"/>
+        <path d="M20 20h8M20 24h8M20 28h5" stroke="#819b86" stroke-width="1.4" stroke-linecap="round"/>
+        <path class="history-spark" d="m35 11 1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4 1.4-3.2Z"/>
+      </svg>
+      <p>Tus reportes aparecerán aquí.</p>
+    </div>
+  </template>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
     const form = document.querySelector("#notes-form");
     const notesField = document.querySelector("#notes");
@@ -205,6 +627,45 @@
     const results = document.querySelector("#results");
     const historyList = document.querySelector("#history");
     const countLabel = document.querySelector("#counter");
+    const toast = document.querySelector("#toast");
+    const copilotWidget = document.querySelector("#copilot-widget");
+    const copilotMessage = document.querySelector("#copilot-message");
+    const generateLabel = document.querySelector("#generate-label");
+    let activeReportId = null;
+    let toastTimer;
+    let activeReport;
+
+    const quickTemplates = {
+      sprint: [
+        "Reunión de Sprint",
+        "Acordamos cerrar los criterios de aceptación antes del miércoles.",
+        "María revisará el flujo de registro y compartirá observaciones hoy.",
+        "Preparar la demo del viernes con los cambios de navegación.",
+        "El endpoint de pagos sigue bloqueado por una respuesta del proveedor.",
+        "Definir quién valida los casos en móvil."
+      ].join("\n"),
+      incident: [
+        "Incidencia Técnica",
+        "El servicio de autenticación presentó errores 502 durante 18 minutos.",
+        "Revisar los logs del balanceador y confirmar la causa raíz hoy.",
+        "Diego coordinará la mitigación y actualizará el canal de incidentes.",
+        "Acordamos preparar un postmortem para mañana.",
+        "Validar las alertas de latencia antes del siguiente despliegue."
+      ].join("\n"),
+      hackathon: [
+        "Plan de Hackathon",
+        "Acordamos presentar un prototipo funcional al cierre del evento.",
+        "Definir el flujo principal y repartir tareas entre diseño, API e interfaz.",
+        "Preparar datos de demo y validar el entorno de despliegue esta semana.",
+        "Lucía coordinará la presentación final.",
+        "Revisar riesgos y dejar una alternativa local por si falla la conexión."
+      ].join("\n")
+    };
+
+    function setCopilotState(state, message) {
+      copilotWidget.dataset.state = state;
+      copilotMessage.textContent = message;
+    }
 
     function showError(text) {
       message.textContent = text;
@@ -216,6 +677,14 @@
       message.classList.remove("visible");
     }
 
+    function showToast(text, isError) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = text;
+      toast.classList.toggle("error", Boolean(isError));
+      toast.classList.add("visible");
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2800);
+    }
+
     async function requestJson(url, options) {
       const response = await fetch(url, options);
       const data = await response.json();
@@ -223,53 +692,156 @@
       return data;
     }
 
+    function updateHistorySelection() {
+      historyList.querySelectorAll(".history-item").forEach((item) => {
+        const selected = item.dataset.reportId === activeReportId;
+        item.classList.toggle("is-active", selected);
+        if (selected) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+      });
+    }
+
+    function updateProgress(tasks) {
+      const total = tasks.length;
+      const completed = tasks.filter((task) => task.completada).length;
+      const percentage = total ? Math.round((completed / total) * 100) : 0;
+      document.querySelector("#progress-copy").textContent =
+        `${completed}/${total} tareas completadas · ${percentage}%`;
+      document.querySelector("#progress-fill").style.width = `${percentage}%`;
+      document.querySelector("#progress-track").setAttribute("aria-valuenow", String(percentage));
+      return { total, completed };
+    }
+
     function renderReport(report) {
-      document.querySelector("#summary").textContent = report.summary;
-      const date = new Date(report.created_at);
-      document.querySelector("#report-date").textContent =
-        `Guardado el ${date.toLocaleDateString("es-MX", { dateStyle: "medium" })} · ${date.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+      activeReport = report;
+      activeReportId = report.id;
+      document.querySelector("#report-empty").hidden = true;
+      document.querySelector("#report-title").textContent = report.titulo || "Reporte de trabajo";
+      document.querySelector("#summary").textContent = report.resumen_ejecutivo || "";
+      const engineBadge = document.querySelector("#engine-badge");
+      const isBedrock = report.motor_ia === "bedrock";
+      engineBadge.textContent = isBedrock ? "IA · Amazon Bedrock" : "Modo respaldo";
+      engineBadge.classList.toggle("fallback", !isBedrock);
+      const reportDate = new Date(report.created_at);
+      document.querySelector("#report-date").textContent = Number.isNaN(reportDate.getTime())
+        ? ""
+        : `Guardado el ${reportDate.toLocaleDateString("es-MX", { dateStyle: "medium" })} · ${reportDate.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+
+      const agreements = document.querySelector("#agreements");
+      agreements.replaceChildren();
+      const agreementItems = Array.isArray(report.acuerdos_clave) ? report.acuerdos_clave : [];
+      if (!agreementItems.length) {
+        const empty = document.createElement("li");
+        empty.className = "agreement-empty";
+        empty.textContent = "No se identificaron acuerdos explícitos.";
+        agreements.append(empty);
+      } else {
+        agreementItems.forEach((agreement) => {
+          const item = document.createElement("li");
+          item.textContent = agreement;
+          agreements.append(item);
+        });
+      }
+
       const taskList = document.querySelector("#tasks");
       taskList.replaceChildren();
-      report.tasks.forEach((task) => {
+      const tasks = Array.isArray(report.tareas) ? report.tareas : [];
+      const priorities = { Alta: 0, Media: 0, Baja: 0 };
+      if (!tasks.length) {
+        const empty = document.createElement("li");
+        empty.className = "task-empty";
+        empty.textContent = "No hay tareas pendientes en este reporte.";
+        taskList.append(empty);
+      }
+      tasks.forEach((task, index) => {
         const row = document.createElement("li");
         row.className = "task";
         const checkbox = document.createElement("input");
+        checkbox.className = "task-check";
         checkbox.type = "checkbox";
-        checkbox.checked = Boolean(task.done);
-        checkbox.setAttribute("aria-label", `Marcar como completada: ${task.text}`);
+        checkbox.checked = Boolean(task.completada);
+        checkbox.setAttribute("aria-label", `Marcar como completada: ${task.texto}`);
+        const content = document.createElement("div");
+        content.className = "task-content";
         const text = document.createElement("span");
         text.className = "task-text";
-        text.textContent = task.text;
+        text.textContent = task.texto;
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        if (task.responsable) {
+          const owner = document.createElement("span");
+          owner.className = "owner-chip";
+          owner.innerHTML = '<svg class="owner-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="2.3" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 13c.3-2.1 2.1-3.4 4.5-3.4s4.2 1.3 4.5 3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+          const ownerText = document.createElement("span");
+          ownerText.textContent = task.responsable;
+          owner.append(ownerText);
+          meta.append(owner);
+        }
+        content.append(text, meta);
+
         const badge = document.createElement("span");
-        badge.className = `priority priority-${task.priority.toLowerCase()}`;
-        badge.textContent = task.priority;
+        const priority = priorities[task.prioridad] === undefined ? "Baja" : task.prioridad;
+        badge.className = `priority priority-${priority.toLowerCase()}`;
+        badge.textContent = priority;
+        priorities[priority] += 1;
         row.classList.toggle("done", checkbox.checked);
-        checkbox.addEventListener("change", () => row.classList.toggle("done", checkbox.checked));
-        row.append(checkbox, text, badge);
+        checkbox.addEventListener("change", async () => {
+          const completed = checkbox.checked;
+          checkbox.disabled = true;
+          try {
+            await requestJson(`/api/reportes/${encodeURIComponent(report.id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ indice_tarea: index, completada: completed })
+            });
+            task.completada = completed;
+            row.classList.toggle("done", completed);
+            const progress = updateProgress(tasks);
+            setCopilotState(
+              progress.total > 0 && progress.completed === progress.total ? "success" : "idle",
+              progress.total > 0 && progress.completed === progress.total
+                ? "¡Checklist al 100%!"
+                : "Listo para organizar tus notas"
+            );
+          } catch (error) {
+            checkbox.checked = !completed;
+            showToast(error.message, true);
+          } finally {
+            checkbox.disabled = false;
+          }
+        });
+        row.append(checkbox, content, badge);
         taskList.append(row);
       });
-      document.querySelector("#high-count").textContent = `Alta · ${report.priorities.Alta}`;
-      document.querySelector("#medium-count").textContent = `Media · ${report.priorities.Media}`;
-      document.querySelector("#low-count").textContent = `Baja · ${report.priorities.Baja}`;
+      const progress = updateProgress(tasks);
+      document.querySelector("#high-count").textContent = `Alta · ${priorities.Alta}`;
+      document.querySelector("#medium-count").textContent = `Media · ${priorities.Media}`;
+      document.querySelector("#low-count").textContent = `Baja · ${priorities.Baja}`;
       results.classList.add("visible");
-      results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setCopilotState(
+        "success",
+        progress.total > 0 && progress.completed === progress.total
+          ? "¡Checklist al 100%!"
+          : "¡Reporte listo!"
+      );
+      updateHistorySelection();
     }
 
     function renderHistory(reports) {
       historyList.replaceChildren();
       if (!reports.length) {
-        const empty = document.createElement("p");
-        empty.className = "empty-history";
-        empty.textContent = "Tus reportes guardados aparecerán aquí.";
-        historyList.append(empty);
+        historyList.append(
+          document.querySelector("#empty-history-template").content.cloneNode(true)
+        );
         return;
       }
       reports.forEach((report) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "history-item";
+        button.dataset.reportId = report.id;
         const title = document.createElement("strong");
-        title.textContent = report.summary;
+        title.textContent = report.titulo || "Reporte de trabajo";
         const time = document.createElement("span");
         time.textContent = new Date(report.created_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
         button.append(title, time);
@@ -283,6 +855,7 @@
         });
         historyList.append(button);
       });
+      updateHistorySelection();
     }
 
     async function refreshHistory() {
@@ -302,27 +875,78 @@
       }
     }
 
+    function buildMarkdown(report) {
+      const lines = [
+        `# ${report.titulo}`,
+        "",
+        `> ${report.motor_ia === "bedrock" ? "IA · Amazon Bedrock" : "Modo respaldo"}`,
+        "",
+        "## Resumen ejecutivo",
+        report.resumen_ejecutivo,
+        "",
+        "## Acuerdos clave",
+        ...(report.acuerdos_clave.length ? report.acuerdos_clave.map((item) => `- ${item}`) : ["- Sin acuerdos explícitos."]),
+        "",
+        "## Tareas",
+        ...(report.tareas.length
+          ? report.tareas.map((task) => `- [${task.completada ? "x" : " "}] ${task.texto} — **${task.prioridad}**${task.responsable ? ` · Responsable: ${task.responsable}` : ""}`)
+          : ["- Sin tareas."]),
+        ""
+      ];
+      return lines.join("\n");
+    }
+
     notesField.addEventListener("input", () => {
       countLabel.textContent = `${notesField.value.length.toLocaleString("es-MX")} / 64.000`;
+      if (copilotWidget.dataset.state !== "thinking") {
+        setCopilotState("idle", "Listo para organizar tus notas");
+      }
     });
 
-    document.querySelector("#load-example").addEventListener("click", async () => {
+    document.querySelector("#load-example").addEventListener("click", () => {
       clearError();
+      notesField.value = quickTemplates[document.querySelector("#template-select").value];
+      notesField.dispatchEvent(new Event("input"));
+      notesField.focus();
+      setCopilotState("idle", "Listo para organizar tus notas");
+      showToast("Plantilla cargada. Ya puedes generar el reporte.");
+    });
+
+    document.querySelector("#copy-report").addEventListener("click", async () => {
+      if (!activeReport) return;
       try {
-        const data = await requestJson("/api/sample");
-        notesField.value = data.notes;
-        notesField.dispatchEvent(new Event("input"));
-        notesField.focus();
-      } catch (error) {
-        showError(error.message);
+        await navigator.clipboard.writeText(buildMarkdown(activeReport));
+        showToast("Reporte copiado al portapapeles.");
+      } catch (_error) {
+        showToast("No se pudo copiar. Revisa los permisos del navegador.", true);
       }
+    });
+
+    document.querySelector("#download-report").addEventListener("click", () => {
+      if (!activeReport) return;
+      const markdown = buildMarkdown(activeReport);
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const link = document.createElement("a");
+      const slug = activeReport.titulo.toLowerCase().normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "reporte-enfoque";
+      const downloadUrl = URL.createObjectURL(blob);
+      link.href = downloadUrl;
+      link.download = `${slug}.md`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      showToast("Descarga Markdown lista.");
     });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearError();
       generateButton.disabled = true;
-      generateButton.textContent = "Preparando reporte…";
+      generateLabel.textContent = "Preparando reporte…";
+      setCopilotState("thinking", "Analizando acuerdos con IA...");
       try {
         const report = await requestJson("/api/reports", {
           method: "POST",
@@ -331,11 +955,13 @@
         });
         renderReport(report);
         await refreshHistory();
+        results.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (error) {
+        setCopilotState("idle", "Listo para organizar tus notas");
         showError(error.message);
       } finally {
         generateButton.disabled = false;
-        generateButton.innerHTML = "✦ &nbsp;Generar mi reporte";
+        generateLabel.textContent = "Generar mi reporte";
       }
     });
 

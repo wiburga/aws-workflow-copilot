@@ -2,13 +2,14 @@
 
 Aplicación web en Flask para convertir notas de trabajo en un resumen ejecutivo, un checklist priorizado y reportes consultables. La interfaz está en español y utiliza un tema oscuro adaptable a móvil.
 
-El análisis funciona localmente mediante reglas sencillas: detecta frases de acción y señales de urgencia, sin enviar notas a un proveedor externo ni requerir una API de IA. Los reportes se pueden guardar en modo local para desarrollo o en Amazon DynamoDB o Amazon S3 con `boto3`.
+El análisis usa Amazon Bedrock para generar un título, resumen ejecutivo, acuerdos y tareas estructuradas. Si Bedrock no está disponible, falla o no tiene permisos, la aplicación recurre automáticamente al analizador local por reglas. Los reportes se pueden guardar en modo local para desarrollo o en Amazon DynamoDB o Amazon S3 con `boto3`.
 
 ## Requisitos
 
 - Python 3.10 o posterior
 - pip
 - Para almacenamiento AWS: una cuenta/configuración de AWS con permisos para el servicio elegido
+- Opcional: permisos de Amazon Bedrock para usar el análisis con IA; sin ellos se usa el fallback local
 
 ## Instalación y ejecución local
 
@@ -51,12 +52,21 @@ S3_PREFIX=reportes
 
 Configura la identidad de AWS fuera del repositorio y concede `s3:PutObject`, `s3:GetObject` y `s3:ListBucket` para el bucket/prefijo correspondiente. Cada reporte se almacena como un objeto JSON; la pantalla muestra los 50 más recientes. Se recomienda habilitar cifrado y políticas de ciclo de vida en el bucket de acuerdo con las necesidades del proyecto.
 
+Bedrock se configura de forma independiente del almacenamiento:
+
+```dotenv
+BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0
+BEDROCK_REGION=us-east-1
+```
+
+La identidad de AWS necesita `bedrock:InvokeModel` para el modelo en la región indicada. Un error de permisos o de invocación se registra en el log y activa el analizador local; no impide guardar el reporte.
+
 ## Uso
 
 1. Pega notas en el área de texto o selecciona **Cargar ejemplo**.
 2. Haz clic en **Generar mi reporte**.
-3. Consulta el resumen, prioridades y checklist; las casillas permiten marcar tareas durante la sesión.
-4. Selecciona un reporte reciente para volver a consultarlo.
+3. Consulta el resumen, acuerdos, prioridades y checklist.
+4. Selecciona un reporte reciente para volver a consultarlo. El estado de cada casilla se guarda en el almacenamiento configurado.
 
 ## API
 
@@ -67,8 +77,9 @@ Configura la identidad de AWS fuera del repositorio y concede `s3:PutObject`, `s
 | `POST` | `/api/reports` | Analiza y guarda notas; JSON: `{"notes": "..."}` |
 | `GET` | `/api/reports` | Lista hasta 50 reportes recientes |
 | `GET` | `/api/reports/<id>` | Consulta un reporte guardado |
+| `PATCH` | `/api/reportes/<id>` | Actualiza una tarea; JSON: `{"indice_tarea": 0, "completada": true}` |
 
-El endpoint de creación devuelve el reporte en JSON con `id`, `created_at`, `summary`, `tasks`, `priorities` y `source_notes`. Las notas están limitadas a 64 KB.
+El endpoint de creación devuelve el reporte en JSON con `id`, `created_at`, `source_notes`, `titulo`, `resumen_ejecutivo`, `acuerdos_clave`, `tareas` y `motor_ia`. Cada tarea incluye `texto`, `prioridad`, `responsable` y `completada`. Las notas están limitadas a 64 KB.
 
 ## Estructura
 

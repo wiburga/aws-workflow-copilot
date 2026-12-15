@@ -40,6 +40,11 @@ MEDIUM_PRIORITY_PATTERN = re.compile(
     r"importante|prioridad media)\b",
     re.IGNORECASE,
 )
+AGREEMENT_PATTERN = re.compile(
+    r"\b(acordamos|acuerdo|acuerdos|se acord[oó]|decidimos|queda definido|"
+    r"se confirma|agreed|decision|decided)\b",
+    re.IGNORECASE,
+)
 
 
 def _note_items(notes):
@@ -48,7 +53,7 @@ def _note_items(notes):
     return [re.sub(r"\s+", " ", item).strip(" \t:-") for item in segments]
 
 
-def analyze_notes(notes):
+def _analyze_notes_fallback(notes):
     """Turn rough notes into a concise summary and an actionable checklist."""
     items = [item for item in _note_items(notes) if len(item) >= 8]
     if not items:
@@ -76,20 +81,110 @@ def analyze_notes(notes):
             priority = "Media"
         else:
             priority = "Media" if ACTION_PATTERN.search(item) else "Baja"
-        candidates.append({"text": item, "priority": priority, "done": False})
+        candidates.append(
+            {
+                "texto": item,
+                "prioridad": priority,
+                "responsable": "Sin asignar",
+                "completada": False,
+            }
+        )
         if len(candidates) == 8:
             break
 
-    candidates.sort(key=lambda task: {"Alta": 0, "Media": 1, "Baja": 2}[task["priority"]])
+    candidates.sort(
+        key=lambda task: {"Alta": 0, "Media": 1, "Baja": 2}[task["prioridad"]]
+    )
+    agreements = [item for item in items if AGREEMENT_PATTERN.search(item)][:8]
     return {
-        "summary": summary,
-        "tasks": candidates,
-        "priorities": {
-            "Alta": sum(task["priority"] == "Alta" for task in candidates),
-            "Media": sum(task["priority"] == "Media" for task in candidates),
-            "Baja": sum(task["priority"] == "Baja" for task in candidates),
-        },
+        "titulo": items[0][:80],
+        "resumen_ejecutivo": summary,
+        "acuerdos_clave": agreements,
+        "tareas": candidates,
+        "motor_ia": "fallback",
     }
+
+
+def _bedrock_analysis(notes):
+    model_id = os.getenv("BEDROCK_MODEL_ID", "us.amazon.nova-lite-v1:0")
+    region = os.getenv("BEDROCK_REGION", "us-east-1")
+    prompt = (
+        "Analiza las siguientes notas de trabajo en español y devuelve solamente "
+        "un objeto JSON válido con estas claves: titulo (string), "
+        "resumen_ejecutivo (string), acuerdos_clave (lista de strings), "
+        "tareas (lista de objetos con texto, prioridad que sea Alta, Media o Baja, "
+        "responsable como string y completada como false). No agregues otras claves. "
+        "No inventes responsables ni acuerdos; usa 'Sin asignar' cuando no haya "
+        "responsable explícito. Limita las tareas a 8.\n\n"
+        f"Notas:\n{notes}"
+    )
+    client = boto3.client("bedrock-runtime", region_name=region)
+    response = client.converse(
+        modelId=model_id,
+        messages=[{"role": "user", "content": [{"text": prompt}]}],
+        inferenceConfig={"maxTokens": 1200, "temperature": 0.2},
+    )
+    content = response["output"]["message"]["content"]
+    response_text = "".join(part.get("text", "") for part in content)
+    data = json.loads(response_text)
+    if not isinstance(data, dict):
+        raise ValueError("La respuesta de Bedrock no es un objeto JSON.")
+
+    title = data.get("titulo")
+    summary = data.get("resumen_ejecutivo")
+    agreements = data.get("acuerdos_clave")
+    tasks = data.get("tareas")
+    if (
+        not isinstance(title, str)
+        or not title.strip()
+        or not isinstance(summary, str)
+        or not summary.strip()
+        or not isinstance(agreements, list)
+        or not all(isinstance(item, str) for item in agreements)
+        or not isinstance(tasks, list)
+    ):
+        raise ValueError("La respuesta de Bedrock no cumple el esquema esperado.")
+
+    normalized_tasks = []
+    for task in tasks[:8]:
+        if not isinstance(task, dict):
+            raise ValueError("Bedrock devolvió una tarea con formato inválido.")
+        text = task.get("texto")
+        priority = task.get("prioridad")
+        responsible = task.get("responsable", "Sin asignar")
+        if (
+            not isinstance(text, str)
+            or not text.strip()
+            or priority not in ("Alta", "Media", "Baja")
+            or not isinstance(responsible, str)
+        ):
+            raise ValueError("Bedrock devolvió una tarea con formato inválido.")
+        normalized_tasks.append(
+            {
+                "texto": text.strip(),
+                "prioridad": priority,
+                "responsable": responsible.strip() or "Sin asignar",
+                "completada": False,
+            }
+        )
+
+    return {
+        "titulo": title.strip(),
+        "resumen_ejecutivo": summary.strip(),
+        "acuerdos_clave": agreements,
+        "tareas": normalized_tasks,
+        "motor_ia": "bedrock",
+    }
+
+
+def analyze_notes(notes):
+    try:
+        return _bedrock_analysis(notes)
+    except Exception as error:
+        app.logger.warning(
+            "Bedrock no pudo analizar las notas; se usará fallback: %s", error
+        )
+        return _analyze_notes_fallback(notes)
 
 
 def _local_reports_dir():
@@ -275,6 +370,36 @@ def report_detail(report_id):
         return _storage_error(error)
     if report is None:
         return jsonify({"error": "No se encontró el reporte solicitado."}), 404
+    return jsonify(report)
+
+
+@app.patch("/api/reportes/<report_id>")
+def update_report_task(report_id):
+    payload = request.get_json(silent=True)
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get("indice_tarea"), int)
+        or isinstance(payload.get("indice_tarea"), bool)
+        or not isinstance(payload.get("completada"), bool)
+    ):
+        return jsonify(
+            {"error": "Envía indice_tarea (entero) y completada (booleano)."}
+        ), 400
+
+    try:
+        report = get_report(report_id)
+        if report is None:
+            return jsonify({"error": "No se encontró el reporte solicitado."}), 404
+        task_index = payload["indice_tarea"]
+        tasks = report.get("tareas")
+        if not isinstance(tasks, list) or not 0 <= task_index < len(tasks):
+            return jsonify({"error": "No se encontró la tarea solicitada."}), 404
+        if not isinstance(tasks[task_index], dict):
+            return jsonify({"error": "La tarea almacenada tiene un formato inválido."}), 500
+        tasks[task_index]["completada"] = payload["completada"]
+        save_report(report)
+    except (RuntimeError, BotoCoreError, ClientError, OSError, ValueError) as error:
+        return _storage_error(error)
     return jsonify(report)
 
 
