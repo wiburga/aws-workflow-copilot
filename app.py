@@ -26,13 +26,16 @@ ACTION_PATTERN = re.compile(
     r"follow up|send|review|prepare|schedule|update|create|deliver|"
     r"confirm|check|finish|share|call|meet|"
     r"pendiente|pendientes|acordamos|acordado|debo|debe|hay que|"
-    r"necesitamos|necesito|responsable"
+    r"necesitamos|necesito|responsable|prods?|reu|pagos?|pasarela|"
+    r"ssl|dominio|lanz\w*|"
+    r"payment|payments|gateway|domain|launch\w*"
     r")\b",
     re.IGNORECASE,
 )
 HIGH_PRIORITY_PATTERN = re.compile(
     r"\b(urgente|urgencia|hoy|inmediato|inmediatamente|bloqueante|"
-    r"critico|cr[ií]tico|asap|antes de|vencid[oa]|prioridad alta)\b",
+    r"critico|cr[ií]tico|asap|antes de|vencid[oa]|prioridad alta|"
+    r"ojo|riesgo|ca[ií]do|incidente cr[ií]tico)\b",
     re.IGNORECASE,
 )
 MEDIUM_PRIORITY_PATTERN = re.compile(
@@ -41,21 +44,146 @@ MEDIUM_PRIORITY_PATTERN = re.compile(
     re.IGNORECASE,
 )
 AGREEMENT_PATTERN = re.compile(
-    r"\b(acordamos|acuerdo|acuerdos|se acord[oó]|decidimos|queda definido|"
-    r"se confirma|agreed|decision|decided)\b",
+    r"\b(acord\w*|acuerdo|decid\w*|queda definido|se confirma|agreed|"
+    r"decision|decided|aprob\w*)\b|"
+    r"\bsi\b.{0,120}\b(entonces|lanzamos|publicamos|liberamos|avanzamos|"
+    r"se aprueba|queda listo)\b|"
+    r"¿[^?\n]*(podemos|confirmamos|aprobamos|lanzamos|publicamos|"
+    r"cerramos|dejamos|quedamos)[^?\n]*\?",
     re.IGNORECASE,
+)
+CRITICAL_TOPIC_PATTERN = re.compile(
+    r"\b(pagos?|pasarela|ssl|certificados?|dominio|lanz\w*|"
+    r"payments?|gateway|domain|launch\w*)\b",
+    re.IGNORECASE,
+)
+PAYMENT_TOPIC_PATTERN = re.compile(
+    r"\b(pagos?|pasarela|payments?|gateway)\b", re.IGNORECASE
+)
+RELEASE_TOPIC_PATTERN = re.compile(
+    r"\b(ssl|certificados?|dominio|lanz\w*|domain|launch\w*)\b", re.IGNORECASE
+)
+MARKER_ONLY_PATTERN = re.compile(r"^(?:o[jh]o[!:.,\s]*|urgente[!:.,\s]*)$", re.IGNORECASE)
+RESPONSIBLE_ALIASES = (
+    ("Dani", re.compile(r"\b(?:dani|daniel|daniela)\b", re.IGNORECASE)),
+    ("Marcos", re.compile(r"\bmarcos\b", re.IGNORECASE)),
+    ("María", re.compile(r"\bmar[ií]a\b", re.IGNORECASE)),
+    ("Ana", re.compile(r"\bana\b", re.IGNORECASE)),
+    ("Luis", re.compile(r"\bluis\b", re.IGNORECASE)),
+    ("Diego", re.compile(r"\bdiego\b", re.IGNORECASE)),
+    ("Lucía", re.compile(r"\bluc[ií]a\b", re.IGNORECASE)),
+    ("Carlos", re.compile(r"\bcarlos\b", re.IGNORECASE)),
+    ("Laura", re.compile(r"\blaura\b", re.IGNORECASE)),
+    ("Atención al cliente", re.compile(r"\batenci[oó]n\s+al\s+cliente\b", re.IGNORECASE)),
+    ("Logística", re.compile(r"\blog[ií]stica\b", re.IGNORECASE)),
+    ("Diseño", re.compile(r"\bdise[nñ]o\b", re.IGNORECASE)),
+    ("Producto", re.compile(r"\b(?:prods?|productos?|product\s+owner)\b", re.IGNORECASE)),
+    ("Desarrollo", re.compile(r"\b(?:desarrollo|devs?)\b", re.IGNORECASE)),
+    ("Soporte", re.compile(r"\bsoporte\b", re.IGNORECASE)),
+    ("Marketing", re.compile(r"\bmarketing\b", re.IGNORECASE)),
+    ("QA", re.compile(r"\bqa\b", re.IGNORECASE)),
+    ("Ventas", re.compile(r"\bventas?\b", re.IGNORECASE)),
+)
+GENERIC_RESPONSIBLE_PATTERN = re.compile(
+    r"^\s*([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})"
+    r"(?=\s*(?::|[-–—])|\s+(?:con|revis\w*|valid\w*|coord\w*|"
+    r"confirm\w*|prepar\w*|resolver|lleva|ve)\b)"
 )
 
 
 def _note_items(notes):
-    cleaned = re.sub(r"(?m)^\s*(?:[-*•]|\d+[.)])\s*", "", notes)
-    segments = re.split(r"[\n.!?;]+", cleaned)
-    return [re.sub(r"\s+", " ", item).strip(" \t:-") for item in segments]
+    items = []
+    pending_markers = []
+    for line in notes.splitlines():
+        cleaned = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line)
+        item = re.sub(r"\s+", " ", cleaned).strip(" \t:-")
+        if not item:
+            continue
+        if MARKER_ONLY_PATTERN.fullmatch(item):
+            if items:
+                items[-1] = f"{item} {items[-1]}"
+            else:
+                pending_markers.append(item)
+            continue
+        if pending_markers:
+            item = " ".join(pending_markers + [item])
+            pending_markers.clear()
+        items.append(item)
+    items.extend(pending_markers)
+    return items
+
+
+def _responsible_in_text(text):
+    for name, pattern in RESPONSIBLE_ALIASES:
+        if pattern.search(text):
+            return name
+    match = GENERIC_RESPONSIBLE_PATTERN.search(text)
+    return match.group(1).strip() if match else None
+
+
+def _infer_responsible(text, notes=None):
+    responsible = _responsible_in_text(text)
+    if responsible:
+        return responsible
+    topic = _task_topic(text)
+    if topic and notes:
+        for item in _note_items(notes):
+            if _task_topic(item) == topic:
+                responsible = _responsible_in_text(item)
+                if responsible:
+                    return responsible
+    return "Sin asignar"
+
+
+def _task_topic(text):
+    if PAYMENT_TOPIC_PATTERN.search(text):
+        return "payments"
+    if RELEASE_TOPIC_PATTERN.search(text):
+        return "release"
+    return None
+
+
+def _merge_related_tasks(tasks):
+    merged = []
+    positions = {}
+    priority_rank = {"Baja": 0, "Media": 1, "Alta": 2}
+    for task in tasks:
+        owner = task["responsable"].strip().casefold()
+        topic = _task_topic(task["texto"])
+        if owner and owner != "sin asignar" and topic:
+            key = ("owner-topic", owner, topic)
+        else:
+            normalized_text = re.sub(r"\W+", " ", task["texto"].casefold()).strip()
+            key = ("text", owner, normalized_text)
+        if key not in positions:
+            positions[key] = len(merged)
+            merged.append(task.copy())
+            continue
+        existing = merged[positions[key]]
+        if task["texto"].casefold() not in existing["texto"].casefold():
+            existing["texto"] = f"{existing['texto']} / {task['texto']}"
+        if priority_rank[task["prioridad"]] > priority_rank[existing["prioridad"]]:
+            existing["prioridad"] = task["prioridad"]
+    return merged
+
+
+def _priority_for_task(text):
+    if HIGH_PRIORITY_PATTERN.search(text) or CRITICAL_TOPIC_PATTERN.search(text):
+        return "Alta"
+    if MEDIUM_PRIORITY_PATTERN.search(text):
+        return "Media"
+    if ACTION_PATTERN.search(text):
+        return "Baja"
+    return "Baja"
 
 
 def _analyze_notes_fallback(notes):
-    """Turn rough notes into a concise summary and an actionable checklist."""
-    items = [item for item in _note_items(notes) if len(item) >= 8]
+    """Keep every meaningful note line while building a prioritized checklist."""
+    items = [
+        item
+        for item in _note_items(notes)
+        if not MARKER_ONLY_PATTERN.fullmatch(item)
+    ]
     if not items:
         raise ValueError("Agrega notas con al menos una idea para generar el reporte.")
 
@@ -64,38 +192,22 @@ def _analyze_notes_fallback(notes):
     if len(summary) > 360:
         summary = summary[:357].rsplit(" ", 1)[0] + "..."
 
-    action_items = [item for item in items if ACTION_PATTERN.search(item)]
-    if not action_items:
-        action_items = items[:3]
-
     candidates = []
-    seen = set()
-    for item in action_items:
-        normalized = item.casefold()
-        if normalized in seen:
-            continue
-        seen.add(normalized)
-        if HIGH_PRIORITY_PATTERN.search(item):
-            priority = "Alta"
-        elif MEDIUM_PRIORITY_PATTERN.search(item):
-            priority = "Media"
-        else:
-            priority = "Media" if ACTION_PATTERN.search(item) else "Baja"
+    for item in items:
         candidates.append(
             {
                 "texto": item,
-                "prioridad": priority,
-                "responsable": "Sin asignar",
+                "prioridad": _priority_for_task(item),
+                "responsable": _infer_responsible(item, notes),
                 "completada": False,
             }
         )
-        if len(candidates) == 8:
-            break
 
+    candidates = _merge_related_tasks(candidates)
     candidates.sort(
         key=lambda task: {"Alta": 0, "Media": 1, "Baja": 2}[task["prioridad"]]
     )
-    agreements = [item for item in items if AGREEMENT_PATTERN.search(item)][:8]
+    agreements = [item for item in items if AGREEMENT_PATTERN.search(item)]
     return {
         "titulo": items[0][:80],
         "resumen_ejecutivo": summary,
@@ -114,8 +226,22 @@ def _bedrock_analysis(notes):
         "resumen_ejecutivo (string), acuerdos_clave (lista de strings), "
         "tareas (lista de objetos con texto, prioridad que sea Alta, Media o Baja, "
         "responsable como string y completada como false). No agregues otras claves. "
-        "No inventes responsables ni acuerdos; usa 'Sin asignar' cuando no haya "
-        "responsable explícito. Limita las tareas a 8.\n\n"
+        "Las notas pueden ser informales, abreviadas y telegráficas: interpreta "
+        "'prods' como productos/área de producto y 'reu' como reunión cuando el "
+        "contexto lo indique; 'OJO!!!' señala una alerta y posible urgencia. "
+        "No descartes información por estar abreviada. Extrae acuerdos incluso si "
+        "aparecen como preguntas o condiciones, por ejemplo '¿lanzamos si ...?' o "
+        "'si ..., entonces ...'. Infiere responsables por contexto y conserva el "
+        "nombre o equipo más específico que aparezca: Dani, Marcos, Diseño, "
+        "Logística, Atención al cliente, Producto, etc. Si la misma persona aparece "
+        "varias veces en una misma responsabilidad, combina esas menciones en una "
+        "sola tarea (por ejemplo, Dani con pagos y pasarela); no dupliques la tarea "
+        "ni al responsable. Clasifica siempre como Alta los temas críticos de pagos, "
+        "pasarela/gateway, SSL/certificados, dominio o lanzamiento, aunque no estén "
+        "marcados como urgentes. OJO!!!, bloqueos y riesgos también elevan prioridad. "
+        "Usa Media para compromisos próximos/importantes y Baja para el resto. "
+        "No inventes acuerdos ni responsables; usa 'Sin asignar' cuando no puedas "
+        "inferirlos. Limita las tareas a 8 y establece completada en false.\n\n"
         f"Notas:\n{notes}"
     )
     client = boto3.client("bedrock-runtime", region_name=region)
@@ -159,6 +285,10 @@ def _bedrock_analysis(notes):
             or not isinstance(responsible, str)
         ):
             raise ValueError("Bedrock devolvió una tarea con formato inválido.")
+        if HIGH_PRIORITY_PATTERN.search(text) or CRITICAL_TOPIC_PATTERN.search(text):
+            priority = "Alta"
+        if not responsible.strip() or responsible.strip().casefold() == "sin asignar":
+            responsible = _infer_responsible(text, notes)
         normalized_tasks.append(
             {
                 "texto": text.strip(),
@@ -168,10 +298,11 @@ def _bedrock_analysis(notes):
             }
         )
 
+    normalized_tasks = _merge_related_tasks(normalized_tasks)
     return {
         "titulo": title.strip(),
         "resumen_ejecutivo": summary.strip(),
-        "acuerdos_clave": agreements,
+        "acuerdos_clave": list(dict.fromkeys(item.strip() for item in agreements)),
         "tareas": normalized_tasks,
         "motor_ia": "bedrock",
     }
@@ -306,6 +437,40 @@ def get_report(report_id):
     raise RuntimeError("STORAGE_BACKEND debe ser local, dynamodb o s3.")
 
 
+def delete_report(report_id):
+    try:
+        report_id = str(uuid.UUID(report_id))
+    except ValueError:
+        return False
+
+    backend = os.getenv("STORAGE_BACKEND", "local").strip().lower()
+    if backend == "local":
+        path = _local_reports_dir() / (report_id + ".json")
+        if not path.is_file():
+            return False
+        path.unlink()
+        return True
+
+    region = os.getenv("AWS_REGION", "us-east-1")
+    if backend == "dynamodb":
+        table_name = os.getenv("DYNAMODB_TABLE")
+        if not table_name:
+            raise RuntimeError("Configura DYNAMODB_TABLE para usar DynamoDB.")
+        response = boto3.resource("dynamodb", region_name=region).Table(
+            table_name
+        ).delete_item(Key={"id": report_id}, ReturnValues="ALL_OLD")
+        return bool(response.get("Attributes"))
+    if backend == "s3":
+        bucket = os.getenv("S3_BUCKET")
+        if not bucket:
+            raise RuntimeError("Configura S3_BUCKET para usar Amazon S3.")
+        prefix = os.getenv("S3_PREFIX", "reportes").strip("/")
+        key = f"{prefix}/{report_id}.json" if prefix else f"{report_id}.json"
+        boto3.client("s3", region_name=region).delete_object(Bucket=bucket, Key=key)
+        return True
+    raise RuntimeError("STORAGE_BACKEND debe ser local, dynamodb o s3.")
+
+
 def _storage_error(error):
     app.logger.exception("No fue posible acceder al almacenamiento de reportes.")
     if isinstance(error, RuntimeError):
@@ -401,6 +566,17 @@ def update_report_task(report_id):
     except (RuntimeError, BotoCoreError, ClientError, OSError, ValueError) as error:
         return _storage_error(error)
     return jsonify(report)
+
+
+@app.delete("/api/reportes/<report_id>")
+def remove_report(report_id):
+    try:
+        deleted = delete_report(report_id)
+    except (RuntimeError, BotoCoreError, ClientError, OSError, ValueError) as error:
+        return _storage_error(error)
+    if not deleted:
+        return jsonify({"error": "No se encontró el reporte solicitado."}), 404
+    return jsonify({"ok": True})
 
 
 @app.errorhandler(413)

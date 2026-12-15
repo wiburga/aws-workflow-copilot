@@ -200,6 +200,8 @@
     .button-primary:disabled { opacity: .65; cursor: wait; transform: none; }
     .button-quiet { border-color: var(--line-bright); background: #ffffff04; color: #d3ded6; }
     .button-quiet:hover { border-color: #5a705f; background: #ffffff0a; }
+    .button-danger { border-color: #ff91853b; background: #ff91850b; color: #ffaaa1; }
+    .button-danger:hover { border-color: #ff918580; background: #ff91851a; }
     .button-icon { width: 15px; height: 15px; flex: 0 0 auto; }
     .template-picker {
       min-height: 40px;
@@ -336,19 +338,42 @@
     .step-copy { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
     .history-list { display: grid; gap: 7px; max-height: 310px; overflow: auto; padding: 1px; }
     .history-item {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid transparent;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #ffffff08;
       border-radius: 11px;
       background: #ffffff04;
-      color: var(--text);
-      text-align: left;
       transition: background .18s ease, border-color .18s ease, transform .18s ease;
     }
     .history-item:hover { transform: translateX(2px); border-color: var(--line-bright); background: #ffffff08; }
     .history-item.is-active { border-color: #a5e86d61; background: linear-gradient(100deg, #9cda6d14, #ffffff04); box-shadow: inset 2px 0 var(--green); }
+    .history-select {
+      min-width: 0;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+    .history-select:hover { background: #ffffff05; }
     .history-item strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
     .history-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .history-delete {
+      min-height: 30px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #dc948d;
+      font-size: 10px;
+      font-weight: 600;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .history-delete:hover { border-color: #ff918530; background: #ff918510; color: #ffaaa1; }
     .empty-history { margin: 0; padding: 8px 2px; color: var(--muted); font-size: 11px; }
     .empty-history-state { display: grid; justify-items: center; gap: 7px; padding: 16px 8px 13px; text-align: center; }
     .empty-history-state svg { width: 38px; height: 38px; overflow: visible; }
@@ -555,6 +580,10 @@
                 <svg class="button-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Descargar .md
               </button>
+              <button id="delete-active-report" class="button button-danger button-compact" type="button">
+                <svg class="button-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 6h11m-9.5 0 .6 10h7.8L15 6m-7.5 0V4.5h5V6m-4 3v4m3-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Eliminar
+              </button>
             </div>
           </div>
 
@@ -696,8 +725,9 @@
       historyList.querySelectorAll(".history-item").forEach((item) => {
         const selected = item.dataset.reportId === activeReportId;
         item.classList.toggle("is-active", selected);
-        if (selected) item.setAttribute("aria-current", "true");
-        else item.removeAttribute("aria-current");
+        const selectButton = item.querySelector(".history-select");
+        if (selected) selectButton.setAttribute("aria-current", "true");
+        else selectButton.removeAttribute("aria-current");
       });
     }
 
@@ -836,16 +866,18 @@
         return;
       }
       reports.forEach((report) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "history-item";
-        button.dataset.reportId = report.id;
+        const card = document.createElement("div");
+        card.className = "history-item";
+        card.dataset.reportId = report.id;
+        const selectButton = document.createElement("button");
+        selectButton.type = "button";
+        selectButton.className = "history-select";
         const title = document.createElement("strong");
         title.textContent = report.titulo || "Reporte de trabajo";
         const time = document.createElement("span");
         time.textContent = new Date(report.created_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
-        button.append(title, time);
-        button.addEventListener("click", async () => {
+        selectButton.append(title, time);
+        selectButton.addEventListener("click", async () => {
           clearError();
           try {
             renderReport(await requestJson(`/api/reports/${encodeURIComponent(report.id)}`));
@@ -853,7 +885,16 @@
             showError(error.message);
           }
         });
-        historyList.append(button);
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "history-delete";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.setAttribute("aria-label", `Eliminar reporte ${report.titulo || ""}`);
+        deleteButton.addEventListener("click", () => {
+          deleteReport(report.id, report.titulo || "este reporte");
+        });
+        card.append(selectButton, deleteButton);
+        historyList.append(card);
       });
       updateHistorySelection();
     }
@@ -872,6 +913,27 @@
         failure.textContent = error.message;
         historyList.append(failure);
         status.textContent = "No disponible";
+      }
+    }
+
+    async function deleteReport(reportId, title) {
+      if (!window.confirm(`¿Eliminar «${title}»? Esta acción no se puede deshacer.`)) return;
+      try {
+        const result = await requestJson(`/api/reportes/${encodeURIComponent(reportId)}`, {
+          method: "DELETE"
+        });
+        if (result.ok !== true) throw new Error("No se pudo eliminar el reporte.");
+        if (activeReportId === reportId) {
+          activeReportId = null;
+          activeReport = null;
+          results.classList.remove("visible");
+          document.querySelector("#report-empty").hidden = false;
+          setCopilotState("idle", "Listo para organizar tus notas");
+        }
+        await refreshHistory();
+        showToast("Reporte eliminado.");
+      } catch (error) {
+        showToast(error.message, true);
       }
     }
 
@@ -939,6 +1001,12 @@
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       showToast("Descarga Markdown lista.");
+    });
+
+    document.querySelector("#delete-active-report").addEventListener("click", () => {
+      if (activeReport) {
+        deleteReport(activeReport.id, activeReport.titulo || "este reporte");
+      }
     });
 
     form.addEventListener("submit", async (event) => {

@@ -50,7 +50,7 @@ S3_BUCKET=mi-bucket-de-reportes
 S3_PREFIX=reportes
 ```
 
-Configura la identidad de AWS fuera del repositorio y concede `s3:PutObject`, `s3:GetObject` y `s3:ListBucket` para el bucket/prefijo correspondiente. Cada reporte se almacena como un objeto JSON; la pantalla muestra los 50 más recientes. Se recomienda habilitar cifrado y políticas de ciclo de vida en el bucket de acuerdo con las necesidades del proyecto.
+Configura la identidad de AWS fuera del repositorio y concede `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` y `s3:ListBucket` para el bucket/prefijo correspondiente. Cada reporte se almacena como un objeto JSON; la pantalla muestra los 50 más recientes. Se recomienda habilitar cifrado y políticas de ciclo de vida en el bucket de acuerdo con las necesidades del proyecto.
 
 Bedrock se configura de forma independiente del almacenamiento:
 
@@ -78,6 +78,7 @@ La identidad de AWS necesita `bedrock:InvokeModel` para el modelo en la región 
 | `GET` | `/api/reports` | Lista hasta 50 reportes recientes |
 | `GET` | `/api/reports/<id>` | Consulta un reporte guardado |
 | `PATCH` | `/api/reportes/<id>` | Actualiza una tarea; JSON: `{"indice_tarea": 0, "completada": true}` |
+| `DELETE` | `/api/reportes/<id>` | Elimina el reporte del almacenamiento configurado |
 
 El endpoint de creación devuelve el reporte en JSON con `id`, `created_at`, `source_notes`, `titulo`, `resumen_ejecutivo`, `acuerdos_clave`, `tareas` y `motor_ia`. Cada tarea incluye `texto`, `prioridad`, `responsable` y `completada`. Las notas están limitadas a 64 KB.
 
@@ -116,3 +117,10 @@ El endpoint de creación devuelve el reporte en JSON con `id`, `created_at`, `so
 - Las notas de trabajo pueden contener información sensible. Elige almacenamiento y retención conforme a las políticas de tu organización.
 - `FLASK_DEBUG` debe permanecer en `false` fuera del desarrollo local. Para producción, usa un servidor WSGI (por ejemplo, Gunicorn) detrás de un proxy HTTPS y configura autenticación si la aplicación será compartida.
 - El modo local está pensado para desarrollo de una sola instancia, no como almacenamiento de producción.
+## Flujo de Desarrollo Asistido por IA (GitHub Copilot)
+
+El desarrollo, la refactorización de interfaz y las validaciones de **Enfoque** se aceleraron mediante **GitHub Copilot** en flujo iterativo por contratos:
+
+- **Integración de Amazon Bedrock con respaldo automático (`app.py`):** Generación de la capa de inferencia sobre `bedrock-runtime` (`us.amazon.nova-lite-v1:0`), manteniendo compatibilidad con el analizador local como *fallback* automático y el contrato `PATCH /api/reportes/<reporte_id>` para actualizar tareas en **Amazon S3**.
+- **Interfaz reactiva y copiloto SVG (`templates/index.html`):** Implementación de la identidad visual oscura, badges de prioridad, barra de progreso persistente, plantillas rápidas, exportación a Markdown y estados animados en SVG/CSS (`idle`, `thinking`, `success`) sin dependencias externas.
+- **Pruebas y validación responsiva:** Verificación de contratos JSON (`POST /api/reports` y `PATCH`), pruebas de estados de error/acceso denegado y validación visual en escritorio y móvil (`390 px`) antes del despliegue en **Amazon ECS**.
